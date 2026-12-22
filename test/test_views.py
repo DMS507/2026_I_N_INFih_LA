@@ -19,4 +19,3 @@ class FlaskrTestCase(unittest.TestCase):
 
         self.assertEqual(data["imie"], "Dorian")
         self.assertEqual(data["msg"], "Hello World!")
-        
