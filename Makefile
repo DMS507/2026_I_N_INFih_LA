@@ -1,6 +1,6 @@
 
 PYTHON ?= python
-DOCKERHUB_USER ?= twoj_login_dockerhub
+DOCKERHUB_USER ?= dorian64852
 IMAGE_NAME ?= hello-world-app
 IMAGE_TAG ?= latest
 
@@ -29,3 +29,4 @@ docker_run:
 
 docker_push:
 	docker push $(IMAGE)
+	
