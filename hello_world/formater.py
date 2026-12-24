@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as ET
 
 PLAIN = "plain"
 PLAIN_UP = "plain_uppercase"
@@ -41,9 +42,12 @@ def plain_text_lower_case(msg, imie):
 
 
 def format_to_xml(msg, imie):
-    return (
-        "<greetings>"
-        f"<name>{imie}</name>"
-        f"<msg>{msg}</msg>"
-        "</greetings>"
-    )
+    root = ET.Element("greetings")
+
+    name = ET.SubElement(root, "name")
+    name.text = imie
+
+    message = ET.SubElement(root, "msg")
+    message.text = msg
+
+    return ET.tostring(root, encoding="unicode")
