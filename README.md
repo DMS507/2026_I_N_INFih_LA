@@ -1,56 +1,118 @@
 # Simple Flask App
 
-Aplikacja Dydaktyczna wyświetlająca imię i wiadomość w różnych formatach dla zajęć
-o Continuous Integration, Continuous Delivery i Continuous Deployment.
+## 1. Opis projektu
 
-- W projekcie wykorzystamy virtual environment, dla utworzenia hermetycznego środowisko dla aplikacji:
+Aplikacja dydaktyczna napisana w Pythonie z wykorzystaniem frameworka Flask. Jej zadaniem jest wyświetlanie wiadomości tekstowej w przeglądarce internetowej.
 
-  ```
-  # tworzymy hermetyczne środowisko dla bibliotek aplikacji:
-  $ python -m venv .venv
+Projekt realizowany w ramach zajęć dotyczących:
 
-  # aktywowanie hermetycznego środowiska
-  $ source .venv/Scripts/activate
-  $ pip install -r requirements.txt
-  $ pip install -r test_requirements.txt
+- Python i Flask
+- Git i GitHub
+- Docker i Docker Hub
+- Continuous Integration (CI)
+- Continuous Delivery / Deployment (CD)
 
-  # zobacz
-  $ pip list
-  ```
+## 2. Wymagania
 
-  Sprawdź: [tutorial venv](https://docs.python.org/3/tutorial/venv.html) oraz [biblioteki flask](http://flask.pocoo.org).
+- Python 3.11+
+- pip
+- Git
+- Docker Desktop
 
-- Uruchamianie applikacji:
+## 3. Uruchomienie lokalne
 
-  ```
-  # jako zwykły program
-  $ python main.py
+Sklonuj repozytorium:
 
-  # albo:
-  $ PYTHONPATH=. FLASK_APP=hello_world flask run
-  ```
+```bash
+git clone <REPOSITORY_URL>
+cd 2026_I_N_INFIh_LA-master
+```
 
-- Uruchamianie testów (see: http://doc.pytest.org/en/latest/capture.html):
+Utwórz środowisko wirtualne:
 
-  ```
-  $ PYTHONPATH=. py.test
-  $ PYTHONPATH=. py.test --verbose -s
-  ```
+```bash
+python3 -m venv .venv
+```
 
-- Kontynuując pracę z projektem, aktywowanie hermetycznego środowiska dla aplikacji py:
+Aktywuj środowisko:
 
-  ```
-  # deaktywacja
-  $ deactivate
-  ```
+```bash
+source .venv/bin/activate
+```
 
-  ```
-  # aktywacja 
-  $ source .venv/Source/activate
-  ```
+Zainstaluj zależności:
 
-- Integracja z TravisCI:
+```bash
+pip install -r requirements.txt
+pip install -r test_requirements.txt
+```
 
-  ```
-  # miejsce na twoje notatki
-  ```
+Uruchom aplikację:
+
+```bash
+python main.py
+```
+
+Aplikacja będzie dostępna pod adresem:
+
+`http://localhost:5000`
+
+## 4. Testowanie aplikacji
+
+Uruchom testy oraz analizę kodu:
+
+```bash
+make lint && make test
+```
+
+Testy wykorzystują pytest, natomiast analiza kodu wykonywana jest za pomocą flake8.
+
+## 5. Docker
+
+### Budowanie obrazu
+
+```bash
+docker build -t dorian64852/hello-world-app:latest .
+```
+
+### Uruchomienie kontenera
+
+```bash
+docker run -d --name hello-world-test -p 5001:5000 dorian64852/hello-world-app:latest
+```
+
+Aplikacja będzie dostępna pod adresem:
+
+`http://localhost:5001`
+
+### Pobieranie obrazu z Docker Hub
+
+```bash
+docker pull dorian64852/hello-world-app:latest
+```
+
+### Docker Hub
+
+Obraz aplikacji:
+
+https://hub.docker.com/r/dorian64852/hello-world-app
+
+## 6. Continuous Integration – CircleCI
+
+Konfiguracja CircleCI będzie odpowiedzialna za automatyczne wykonywanie:
+
+- instalacji zależności,
+- analizy kodu (flake8),
+- testów jednostkowych (pytest),
+- budowania obrazu Docker,
+- publikowania obrazu w Docker Hub.
+
+## 7. Deployment – Microsoft Azure
+
+Docelowym środowiskiem wdrożeniowym jest Azure Container Apps.
+
+Aplikacja będzie uruchamiana jako kontener Docker, a wdrożenie zostanie zintegrowane z procesem CI/CD.
+
+## 8. Autor
+
+Projekt dydaktyczny – Simple Flask App.
