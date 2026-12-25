@@ -16,22 +16,26 @@ jobs:
 
       - run:
           name: Run lint and tests
-          command: make lint && make test
+          command: |
+            make lint
+            make test
 
       - setup_remote_docker
 
       - run:
-          name: Build Docker image
+          name: Build Docker images
           command: |
             docker build \
               -t dorian64852/hello-world-app:latest \
-              -t dorian64852/hello-world-app:${CIRCLE_SHA1} .
+              -t dorian64852/hello-world-app:${CIRCLE_SHA1} \
+              .
 
       - run:
           name: Login to Docker Hub
           command: |
             echo "$DOCKER_PASSWORD" | docker login \
-              -u "$USERNAME" --password-stdin
+              -u "$USERNAME" \
+              --password-stdin
 
       - run:
           name: Push Docker images
@@ -45,6 +49,19 @@ jobs:
 
     steps:
       - checkout
+
+      - run:
+          name: Check Azure environment variables
+          command: |
+            echo "AZURE_CLIENT_ID length: ${#AZURE_CLIENT_ID}"
+            echo "AZURE_TENANT_ID length: ${#AZURE_TENANT_ID}"
+            echo "AZURE_SUBSCRIPTION_ID length: ${#AZURE_SUBSCRIPTION_ID}"
+            echo "CIRCLE_OIDC_TOKEN length: ${#CIRCLE_OIDC_TOKEN}"
+
+            test -n "$AZURE_CLIENT_ID"
+            test -n "$AZURE_TENANT_ID"
+            test -n "$AZURE_SUBSCRIPTION_ID"
+            test -n "$CIRCLE_OIDC_TOKEN"
 
       - run:
           name: Login to Azure using OIDC
@@ -78,6 +95,8 @@ jobs:
               --resource-group rg-flask-project \
               --query properties.configuration.ingress.fqdn \
               --output tsv)
+
+            echo "Application URL: https://${FQDN}/"
 
             curl --fail --retry 5 --retry-delay 10 \
               "https://${FQDN}/"
