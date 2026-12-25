@@ -1,7 +1,7 @@
 version: 2.1
 
 jobs:
-  test:
+  build-and-test:
     docker:
       - image: cimg/python:3.11
 
@@ -23,20 +23,78 @@ jobs:
       - run:
           name: Build Docker image
           command: |
-            docker build -t dorian64852/hello-world-app:latest .
+            docker build \
+              -t dorian64852/hello-world-app:latest \
+              -t dorian64852/hello-world-app:${CIRCLE_SHA1} .
 
       - run:
           name: Login to Docker Hub
           command: |
-            echo "$DOCKER_PASSWORD" | docker login -u "$USERNAME" --password-stdin
+            echo "$DOCKER_PASSWORD" | docker login \
+              -u "$USERNAME" --password-stdin
 
       - run:
-          name: Push Docker image
+          name: Push Docker images
           command: |
             docker push dorian64852/hello-world-app:latest
+            docker push dorian64852/hello-world-app:${CIRCLE_SHA1}
+
+  deploy:
+    docker:
+      - image: mcr.microsoft.com/azure-cli:latest
+
+    steps:
+      - checkout
+
+      - run:
+          name: Login to Azure using OIDC
+          command: |
+            az login \
+              --service-principal \
+              --username "$AZURE_CLIENT_ID" \
+              --tenant "$AZURE_TENANT_ID" \
+              --federated-token "$CIRCLE_OIDC_TOKEN"
+
+            az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+
+      - run:
+          name: Install Container Apps extension
+          command: |
+            az extension add --name containerapp --upgrade
+
+      - run:
+          name: Deploy to Azure Container Apps
+          command: |
+            az containerapp update \
+              --name ca-flask-project \
+              --resource-group rg-flask-project \
+              --image docker.io/dorian64852/hello-world-app:${CIRCLE_SHA1}
+
+      - run:
+          name: Verify deployment
+          command: |
+            FQDN=$(az containerapp show \
+              --name ca-flask-project \
+              --resource-group rg-flask-project \
+              --query properties.configuration.ingress.fqdn \
+              --output tsv)
+
+            curl --fail --retry 5 --retry-delay 10 \
+              "https://${FQDN}/"
 
 workflows:
-  build_and_test:
+  build-deploy:
     jobs:
-      - test:
+      - build-and-test:
           context: dockerhub
+          filters:
+            branches:
+              only: master
+
+      - deploy:
+          context: azure
+          requires:
+            - build-and-test
+          filters:
+            branches:
+              only: master
