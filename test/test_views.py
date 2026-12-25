@@ -17,7 +17,7 @@ class FlaskrTestCase(unittest.TestCase):
         rv = self.app.get('/?output=json')
         data = json.loads(rv.data)
 
-        self.assertEqual(data["imie"], "Dorian")
+        self.assertEqual(data["imie"], "moje_imie")
         self.assertEqual(data["msg"], "Hello World!")
 
     def test_custom_name(self):
